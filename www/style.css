@@ -100,42 +100,152 @@ html, body {
     0 18px 36px rgba(0, 0, 0, 0.22),
     inset 0 2px 3px rgba(255, 255, 255, 0.35),
     inset 0 -3px 6px rgba(0, 0, 0, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
   overflow: hidden;
 }
 
-.level-body::before {
-  content: "";
-  position: absolute;
-  top: 12%;
-  bottom: 12%;
-  left: 24%;
-  right: 34%;
-  border-left: 3px solid rgba(130, 10, 15, 0.45);
-  border-top: 3px solid rgba(130, 10, 15, 0.35);
-  border-bottom: 3px solid rgba(255, 110, 110, 0.25);
-  border-radius: 8px;
-  pointer-events: none;
-}
-
+/* Вырез слева */
 .left-notch {
   position: absolute;
   left: 0;
-  top: 34%;
-  width: 13%;
-  height: 32%;
+  top: 40%;
+  width: 12%;
+  height: 30%;
   background: #f8f8f9;
   clip-path: polygon(0 0, 100% 16%, 100% 84%, 0 100%);
   box-shadow: inset -3px 0 6px rgba(0, 0, 0, 0.12);
 }
 
-/* Белая вставка */
-.white-cradle {
+/* =========================================
+   1. ВЕРХНЯЯ ГОРИЗОНТАЛЬНАЯ КОЛБА
+   ========================================= */
+.white-cradle-h {
+  position: absolute;
+  top: 0;
+  left: 16%;
+  width: 68%;
+  height: 21%;
+  background: linear-gradient(180deg, #f1f2f4 0%, #ffffff 55%, #e4e5e7 100%);
+  clip-path: polygon(6% 0, 94% 0, 100% 18%, 90% 100%, 10% 100%, 0 18%);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.25),
+    inset 0 2px 4px rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.vial-h {
   position: relative;
-  width: 47%;
-  height: 62%;
+  width: 78%;
+  height: 68%;
+  border-radius: 6px;
+  background: #eef1ec;
+  border: 1px solid #b8bdb7;
+  box-shadow:
+    inset 0 0 8px rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(255, 255, 255, 0.8);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.vial-liquid-h {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 10%;
+  bottom: 10%;
+  border-radius: 4px;
+  background: linear-gradient(
+    180deg,
+    #9ec918 0%,
+    #c8f12c 30%,
+    #d8ff3b 50%,
+    #b7e01f 75%,
+    #8eb512 100%
+  );
+  box-shadow: inset 0 0 6px rgba(70, 95, 0, 0.35);
+}
+
+.markings-h {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  height: 82%;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+}
+
+.markings-h .line-h {
+  width: 3px;
+  height: 100%;
+  background: #141712;
+  border-radius: 1px;
+}
+
+.center-gap-h {
+  width: 32px;
+}
+
+.bubble-h {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: 32px;
+  height: 72%;
+  transform: translate(-50%, -50%);
+  border-radius: 45%;
+  background: radial-gradient(
+    ellipse at 35% 35%,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(235, 255, 175, 0.75) 45%,
+    rgba(130, 165, 20, 0.55) 85%,
+    rgba(75, 100, 10, 0.85) 100%
+  );
+  border: 1.5px solid rgba(65, 85, 12, 0.65);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    0 2px 4px rgba(50, 70, 0, 0.35);
+  will-change: transform;
+}
+
+.bubble-h.is-level {
+  border-color: #ffffff;
+  box-shadow:
+    inset 0 2px 5px #ffffff,
+    0 0 12px rgba(255, 255, 255, 0.95);
+}
+
+.vial-glass-h {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.1) 22%,
+    rgba(255, 255, 255, 0.55) 36%,
+    rgba(255, 255, 255, 0.0) 55%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+}
+
+/* =========================================
+   2. ПРАВАЯ ВЕРТИКАЛЬНАЯ КОЛБА
+   ========================================= */
+.white-cradle-v {
+  position: absolute;
+  right: 0;
+  top: 28%;
+  width: 46%;
+  height: 58%;
   background: linear-gradient(90deg, #e6e7e9 0%, #ffffff 35%, #f1f2f4 100%);
   clip-path: polygon(16% 0, 100% 6%, 100% 94%, 16% 100%, 0 92%, 0 8%);
   box-shadow:
@@ -147,8 +257,7 @@ html, body {
   padding-left: 8%;
 }
 
-/* Колба */
-.vial {
+.vial-v {
   position: relative;
   width: 68%;
   height: 76%;
@@ -163,7 +272,7 @@ html, body {
   justify-content: center;
 }
 
-.vial-liquid {
+.vial-liquid-v {
   position: absolute;
   top: 4%;
   bottom: 4%;
@@ -181,7 +290,7 @@ html, body {
   box-shadow: inset 0 0 6px rgba(70, 95, 0, 0.35);
 }
 
-.markings {
+.markings-v {
   position: relative;
   z-index: 4;
   width: 82%;
@@ -194,19 +303,18 @@ html, body {
   pointer-events: none;
 }
 
-.markings .line {
+.markings-v .line-v {
   width: 100%;
   height: 3px;
   background: #141712;
   border-radius: 1px;
 }
 
-.center-gap {
+.center-gap-v {
   height: 34px;
 }
 
-/* Пузырек */
-.bubble {
+.bubble-v {
   position: absolute;
   z-index: 3;
   top: 50%;
@@ -229,14 +337,14 @@ html, body {
   will-change: transform;
 }
 
-.bubble.is-level {
+.bubble-v.is-level {
   border-color: #ffffff;
   box-shadow:
     inset 0 2px 5px #ffffff,
     0 0 12px rgba(255, 255, 255, 0.95);
 }
 
-.vial-glass {
+.vial-glass-v {
   position: absolute;
   inset: 0;
   z-index: 5;
