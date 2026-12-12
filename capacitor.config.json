@@ -1,0 +1,8 @@
+{
+  "appId": "com.custom.bubblelevel",
+  "appName": "Уровень",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
