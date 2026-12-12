@@ -24,7 +24,7 @@ html, body {
   background: #ffffff;
 }
 
-/* Четкие шкалы по периметру */
+/* Шкалы по периметру */
 .ruler {
   position: absolute;
   pointer-events: none;
@@ -83,7 +83,7 @@ html, body {
   background: #f1f5f9;
 }
 
-/* Четкий красный корпус уровня */
+/* Красный корпус уровня */
 .level-body {
   position: relative;
   width: 74vw;
@@ -154,12 +154,11 @@ html, body {
   );
 }
 
-/* Риски в горизонтальной колбе: вертикальные линии, между ними — вертикальный пузырек */
 .markings-h {
   position: relative;
   z-index: 4;
   width: 100%;
-  height: 84%;
+  height: 86%;
   display: flex;
   flex-direction: row;
   justify-content: center;
@@ -176,30 +175,30 @@ html, body {
 }
 
 .center-gap-h {
-  width: 20px;
+  width: 24px;
 }
 
-/* Пузырек в горизонтальной колбе — стоит вертикально и помещается между полосами */
+/* Вертикальный овал в верхней колбе (двигается влево-вправо) */
 .bubble-h {
   position: absolute;
   z-index: 3;
   top: 50%;
   left: 50%;
-  width: 16px;
-  height: 68%;
+  width: 22px;
+  height: 76%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(
     ellipse at 35% 30%,
     rgba(255, 255, 255, 0.96) 0%,
-    rgba(238, 255, 180, 0.82) 48%,
-    rgba(120, 155, 16, 0.55) 85%,
+    rgba(240, 255, 190, 0.84) 50%,
+    rgba(135, 175, 18, 0.55) 85%,
     rgba(60, 85, 8, 0.88) 100%
   );
-  border: 1.5px solid rgba(31, 41, 55, 0.75);
+  border: 1.5px solid rgba(17, 24, 39, 0.8);
   box-shadow:
     inset 0 1px 3px rgba(255, 255, 255, 0.95),
-    0 1px 3px rgba(0, 0, 0, 0.3);
+    0 1px 4px rgba(0, 0, 0, 0.35);
   will-change: transform;
 }
 
@@ -270,11 +269,10 @@ html, body {
   );
 }
 
-/* Риски в вертикальной колбе: горизонтальные линии, между ними — вертикальный пузырек */
 .markings-v {
   position: relative;
   z-index: 4;
-  width: 84%;
+  width: 86%;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -292,30 +290,30 @@ html, body {
 }
 
 .center-gap-v {
-  height: 24px;
+  height: 28px;
 }
 
-/* Пузырек в вертикальной колбе — вертикальный овал строго между рисками */
+/* Лежачий/широкий овал в правой колбе (двигается вверх-вниз) */
 .bubble-v {
   position: absolute;
   z-index: 3;
   top: 50%;
   left: 50%;
-  width: 58%;
-  height: 20px;
+  width: 76%;
+  height: 24px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(
     ellipse at 35% 30%,
     rgba(255, 255, 255, 0.96) 0%,
-    rgba(238, 255, 180, 0.82) 48%,
-    rgba(120, 155, 16, 0.55) 85%,
+    rgba(240, 255, 190, 0.84) 50%,
+    rgba(135, 175, 18, 0.55) 85%,
     rgba(60, 85, 8, 0.88) 100%
   );
-  border: 1.5px solid rgba(31, 41, 55, 0.75);
+  border: 1.5px solid rgba(17, 24, 39, 0.8);
   box-shadow:
     inset 0 1px 3px rgba(255, 255, 255, 0.95),
-    0 1px 3px rgba(0, 0, 0, 0.3);
+    0 1px 4px rgba(0, 0, 0, 0.35);
   will-change: transform;
 }
 
