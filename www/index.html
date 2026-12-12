@@ -18,7 +18,7 @@
     <main class="level-body">
       <div class="left-notch"></div>
 
-      <!-- ВЕРХНЯЯ ГОРИЗОНТАЛЬНАЯ КОЛБА -->
+      <!-- ВЕРХНЯЯ ГОРИЗОНТАЛЬНАЯ КОЛБА (пузырек вертикальный, едет влево-вправо) -->
       <div class="white-cradle-h">
         <div class="vial-h" id="vial-h">
           <div class="vial-liquid-h"></div>
@@ -26,9 +26,7 @@
           <div class="markings-h">
             <span class="line-h"></span>
             <span class="line-h"></span>
-            <span class="line-h"></span>
             <div class="center-gap-h"></div>
-            <span class="line-h"></span>
             <span class="line-h"></span>
             <span class="line-h"></span>
           </div>
@@ -38,7 +36,7 @@
         </div>
       </div>
 
-      <!-- ПРАВАЯ ВЕРТИКАЛЬНАЯ КОЛБА -->
+      <!-- ПРАВАЯ ВЕРТИКАЛЬНАЯ КОЛБА (пузырек лежит горизонтально/овалом, едет вверх-вниз) -->
       <div class="white-cradle-v">
         <div class="vial-v" id="vial-v">
           <div class="vial-liquid-v"></div>
@@ -46,9 +44,7 @@
           <div class="markings-v">
             <span class="line-v"></span>
             <span class="line-v"></span>
-            <span class="line-v"></span>
             <div class="center-gap-v"></div>
-            <span class="line-v"></span>
             <span class="line-v"></span>
             <span class="line-v"></span>
           </div>
@@ -71,13 +67,11 @@
 
     const calibrateBtn = document.getElementById('calibrate-btn');
 
-    // Сглаженные значения акселерометра (фильтр против дрожи)
     let smoothX = 0;
     let smoothY = 9.81;
     let smoothZ = 0;
     let initialized = false;
 
-    // Текущие углы и смещения калибровки
     let rawAngleV = 0;
     let zeroOffsetV = 0;
     let currentTiltV = 0;
@@ -89,9 +83,7 @@
     let wasLevelV = false;
     let wasLevelH = false;
 
-    // Настройка чувствительности: сколько градусов соответствует полному ходу пузырька
-    // Увеличенный диапазон (45°) делает поведение плавным при поднятии края на 1-3 см
-    const MAX_ANGLE_DEG = 45;
+    const MAX_ANGLE_DEG = 40;
 
     window.addEventListener('devicemotion', (event) => {
       const acc = event.accelerationIncludingGravity;
@@ -107,19 +99,18 @@
         smoothZ = z;
         initialized = true;
       } else {
-        // Сильное сглаживание от микровибраций и шума
-        const alpha = 0.08;
+        const alpha = 0.09;
         smoothX += (x - smoothX) * alpha;
         smoothY += (y - smoothY) * alpha;
         smoothZ += (z - smoothZ) * alpha;
       }
 
-      // Вертикальный наклон (в градусах)
+      // Угол для вертикальной колбы (движение вверх-вниз)
       rawAngleV = Math.atan2(smoothX, smoothY) * (180 / Math.PI);
 
-      // Горизонтальный наклон (в градусах)
-      const denom = Math.hypot(smoothX, smoothZ);
-      rawAngleH = Math.atan2(smoothY, denom > 0.5 ? denom : 9.81) * (180 / Math.PI);
+      // Угол для горизонтальной колбы (движение влево-вправо)
+      const denom = Math.hypot(smoothY, smoothZ);
+      rawAngleH = Math.atan2(smoothX, denom > 0.5 ? denom : 9.81) * (180 / Math.PI);
     });
 
     calibrateBtn.addEventListener('click', () => {
@@ -131,16 +122,14 @@
     });
 
     function animate() {
-      // --- 1. ВЕРТИКАЛЬНАЯ КОЛБА ---
+      // --- 1. ВЕРТИКАЛЬНАЯ КОЛБА (вверх-вниз) ---
       const targetV = rawAngleV - zeroOffsetV;
-      // Мертвая зона 0.25°: в покое пузырек не дрожит
-      if (Math.abs(targetV - currentTiltV) > 0.25) {
-        currentTiltV += (targetV - currentTiltV) * 0.1;
+      if (Math.abs(targetV - currentTiltV) > 0.2) {
+        currentTiltV += (targetV - currentTiltV) * 0.11;
       }
 
       const clampedV = Math.max(-MAX_ANGLE_DEG, Math.min(MAX_ANGLE_DEG, currentTiltV));
-      // Оставляем безопасный запас от краев колбы (0.34 от высоты)
-      const maxTravelV = Math.max(0, (vialV.clientHeight - bubbleV.clientHeight) * 0.34);
+      const maxTravelV = Math.max(0, (vialV.clientHeight - bubbleV.clientHeight) * 0.36);
       const offsetY = (clampedV / MAX_ANGLE_DEG) * maxTravelV;
 
       bubbleV.style.transform = `translate(-50%, calc(-50% + ${offsetY.toFixed(2)}px))`;
@@ -150,14 +139,14 @@
       if (isLevelV && !wasLevelV && navigator.vibrate) navigator.vibrate(15);
       wasLevelV = isLevelV;
 
-      // --- 2. ГОРИЗОНТАЛЬНАЯ КОЛБА ---
+      // --- 2. ГОРИЗОНТАЛЬНАЯ КОЛБА (влево-вправо) ---
       const targetH = rawAngleH - zeroOffsetH;
-      if (Math.abs(targetH - currentTiltH) > 0.25) {
-        currentTiltH += (targetH - currentTiltH) * 0.1;
+      if (Math.abs(targetH - currentTiltH) > 0.2) {
+        currentTiltH += (targetH - currentTiltH) * 0.11;
       }
 
       const clampedH = Math.max(-MAX_ANGLE_DEG, Math.min(MAX_ANGLE_DEG, currentTiltH));
-      const maxTravelH = Math.max(0, (vialH.clientWidth - bubbleH.clientWidth) * 0.34);
+      const maxTravelH = Math.max(0, (vialH.clientWidth - bubbleH.clientWidth) * 0.36);
       const offsetX = -(clampedH / MAX_ANGLE_DEG) * maxTravelH;
 
       bubbleH.style.transform = `translate(calc(-50% + ${offsetX.toFixed(2)}px), -50%)`;
