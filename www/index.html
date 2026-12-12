@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Уровень</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="screen">
+    <!-- Шкалы по краям экрана -->
+    <div class="ruler ruler-top"></div>
+    <div class="ruler ruler-bottom"></div>
+    <div class="ruler ruler-left"></div>
+    <div class="ruler ruler-right"></div>
+
+    <!-- Корпус уровня -->
+    <main class="level-body">
+      <div class="left-notch"></div>
+
+      <div class="white-cradle">
+        <div class="vial" id="vial">
+          <div class="vial-liquid"></div>
+
+          <div class="markings">
+            <span class="line"></span>
+            <span class="line"></span>
+            <span class="line"></span>
+            <div class="center-gap"></div>
+            <span class="line"></span>
+            <span class="line"></span>
+            <span class="line"></span>
+          </div>
+
+          <div class="bubble" id="bubble"></div>
+          <div class="vial-glass"></div>
+        </div>
+      </div>
+    </main>
+
+    <button id="calibrate-btn" class="calibrate-btn">Калибровка (0°)</button>
+  </div>
+
+  <script>
+    const bubble = document.getElementById('bubble');
+    const vial = document.getElementById('vial');
+    const calibrateBtn = document.getElementById('calibrate-btn');
+
+    let currentTilt = 0;
+    let targetTilt = 0;
+    let zeroOffset = 0;
+    let wasLevel = false;
+
+    function getMaxTravel() {
+      return (vial.clientHeight - bubble.clientHeight) * 0.42;
+    }
+
+    // Используем devicemotion (акселерометр Android) — работает максимально точно и без задержек
+    window.addEventListener('devicemotion', (event) => {
+      const acc = event.accelerationIncludingGravity;
+      if (!acc || acc.x === null || acc.y === null) return;
+
+      // Вычисляем угол наклона относительно вертикали телефона
+      const angleRad = Math.atan2(acc.x, acc.y);
+      const angleDeg = angleRad * (180 / Math.PI);
+
+      targetTilt = angleDeg - zeroOffset;
+    });
+
+    // Запасной вариант через deviceorientation
+    window.addEventListener('deviceorientation', (event) => {
+      if (event.gamma === null) return;
+      if (targetTilt === 0 && event.gamma !== 0) {
+        targetTilt = event.gamma - zeroOffset;
+      }
+    });
+
+    calibrateBtn.addEventListener('click', () => {
+      zeroOffset += targetTilt;
+      if (navigator.vibrate) navigator.vibrate(30);
+    });
+
+    function animate() {
+      currentTilt += (targetTilt - currentTilt) * 0.15;
+
+      const clampedTilt = Math.max(-30, Math.min(30, currentTilt));
+      const maxTravel = getMaxTravel();
+      const offsetY = (clampedTilt / 30) * maxTravel;
+
+      bubble.style.transform = `translate(-50%, calc(-50% + ${offsetY.toFixed(2)}px))`;
+
+      const isLevel = Math.abs(currentTilt) < 0.6;
+      bubble.classList.toggle('is-level', isLevel);
+
+      if (isLevel && !wasLevel && navigator.vibrate) {
+        navigator.vibrate(15);
+      }
+      wasLevel = isLevel;
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
