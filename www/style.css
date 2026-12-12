@@ -110,6 +110,24 @@ html, body {
   clip-path: polygon(0 0, 100% 16%, 100% 84%, 0 100%);
 }
 
+/* Надпись посередине уровня */
+.brand {
+  position: absolute;
+  left: 33%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  white-space: nowrap;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow:
+    0 -1px 1px rgba(0, 0, 0, 0.35),
+    0 1px 1px rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+
 /* =========================================
    1. ВЕРХНЯЯ ГОРИЗОНТАЛЬНАЯ КОЛБА
    ========================================= */
@@ -175,17 +193,17 @@ html, body {
 }
 
 .center-gap-h {
-  width: 24px;
+  width: 54px;
 }
 
-/* Вертикальный овал в верхней колбе (двигается влево-вправо) */
+/* Горизонтальный овал в верхней колбе (лежит вдоль колбы, двигается влево-вправо) */
 .bubble-h {
   position: absolute;
   z-index: 3;
   top: 50%;
   left: 50%;
-  width: 22px;
-  height: 76%;
+  width: 46px;
+  height: 24px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(
@@ -290,17 +308,17 @@ html, body {
 }
 
 .center-gap-v {
-  height: 28px;
+  height: 54px;
 }
 
-/* Лежачий/широкий овал в правой колбе (двигается вверх-вниз) */
+/* Вертикальный овал в правой колбе (стоит вдоль колбы, двигается вверх-вниз) */
 .bubble-v {
   position: absolute;
   z-index: 3;
   top: 50%;
   left: 50%;
-  width: 76%;
-  height: 24px;
+  width: 24px;
+  height: 46px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(

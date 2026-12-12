@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Уровень</title>
+  <meta name="theme-color" content="#c61219" />
+  <title>Уровень by TBBG</title>
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -18,7 +22,10 @@
     <main class="level-body">
       <div class="left-notch"></div>
 
-      <!-- ВЕРХНЯЯ ГОРИЗОНТАЛЬНАЯ КОЛБА (пузырек вертикальный, едет влево-вправо) -->
+      <!-- Надпись посередине уровня -->
+      <div class="brand">by TBBG</div>
+
+      <!-- ВЕРХНЯЯ ГОРИЗОНТАЛЬНАЯ КОЛБА (пузырёк лежит вдоль колбы, едет влево-вправо) -->
       <div class="white-cradle-h">
         <div class="vial-h" id="vial-h">
           <div class="vial-liquid-h"></div>
@@ -36,7 +43,7 @@
         </div>
       </div>
 
-      <!-- ПРАВАЯ ВЕРТИКАЛЬНАЯ КОЛБА (пузырек лежит горизонтально/овалом, едет вверх-вниз) -->
+      <!-- ПРАВАЯ ВЕРТИКАЛЬНАЯ КОЛБА (пузырёк стоит вдоль колбы, едет вверх-вниз) -->
       <div class="white-cradle-v">
         <div class="vial-v" id="vial-v">
           <div class="vial-liquid-v"></div>
@@ -67,23 +74,37 @@
 
     const calibrateBtn = document.getElementById('calibrate-btn');
 
+    // Если пузырёк бежит в обратную сторону — поменяй 1 на -1
+    const SIGN_H = 1;   // верхняя колба (влево-вправо)
+    const SIGN_V = 1;   // правая колба (вверх-вниз)
+
+    const MAX_ANGLE_DEG = 40;
+    const RAD2DEG = 180 / Math.PI;
+
     let smoothX = 0;
     let smoothY = 9.81;
     let smoothZ = 0;
     let initialized = false;
 
+    // 'up'   — телефон стоит вертикально (приложен к стене)
+    // 'flat' — телефон лежит экраном вверх
+    let mode = 'up';
+
+    // Сырые углы: H — наклон влево-вправо, V — наклон вперёд-назад (верх-низ экрана)
+    let rawAngleH = 0;
     let rawAngleV = 0;
-    let zeroOffsetV = 0;
+
+    // Нули калибровки отдельно для каждого положения телефона
+    const zero = {
+      up:   { h: 0, v: 0 },
+      flat: { h: 0, v: 0 }
+    };
+
+    let currentTiltH = 0;
     let currentTiltV = 0;
 
-    let rawAngleH = 0;
-    let zeroOffsetH = 0;
-    let currentTiltH = 0;
-
-    let wasLevelV = false;
     let wasLevelH = false;
-
-    const MAX_ANGLE_DEG = 40;
+    let wasLevelV = false;
 
     window.addEventListener('devicemotion', (event) => {
       const acc = event.accelerationIncludingGravity;
@@ -105,49 +126,42 @@
         smoothZ += (z - smoothZ) * alpha;
       }
 
-      // Угол для вертикальной колбы (движение вверх-вниз)
-      rawAngleV = Math.atan2(smoothX, smoothY) * (180 / Math.PI);
+      const ay = Math.abs(smoothY);
+      const az = Math.abs(smoothZ);
 
-      // Угол для горизонтальной колбы (движение влево-вправо)
-      const denom = Math.hypot(smoothY, smoothZ);
-      rawAngleH = Math.atan2(smoothX, denom > 0.5 ? denom : 9.81) * (180 / Math.PI);
+      // Определяем положение телефона (с запасом, чтобы не дёргалось)
+      if (mode === 'up' && az > ay * 1.25) mode = 'flat';
+      else if (mode === 'flat' && ay > az * 1.25) mode = 'up';
+
+      if (mode === 'flat') {
+        // Лежит на столе: X — влево-вправо, Y — вверх-вниз по экрану
+        rawAngleH = Math.atan2(smoothX, az) * RAD2DEG;
+        rawAngleV = Math.atan2(smoothY, az) * RAD2DEG;
+      } else {
+        // Стоит вертикально: X — влево-вправо, Z — наклон вперёд-назад
+        rawAngleH = Math.atan2(smoothX, ay) * RAD2DEG;
+        rawAngleV = Math.atan2(smoothZ, ay) * RAD2DEG;
+      }
     });
 
     calibrateBtn.addEventListener('click', () => {
-      zeroOffsetV = rawAngleV;
-      zeroOffsetH = rawAngleH;
-      currentTiltV = 0;
+      zero[mode].h = rawAngleH;
+      zero[mode].v = rawAngleV;
       currentTiltH = 0;
+      currentTiltV = 0;
       if (navigator.vibrate) navigator.vibrate(30);
     });
 
     function animate() {
-      // --- 1. ВЕРТИКАЛЬНАЯ КОЛБА (вверх-вниз) ---
-      const targetV = rawAngleV - zeroOffsetV;
-      if (Math.abs(targetV - currentTiltV) > 0.2) {
-        currentTiltV += (targetV - currentTiltV) * 0.11;
-      }
-
-      const clampedV = Math.max(-MAX_ANGLE_DEG, Math.min(MAX_ANGLE_DEG, currentTiltV));
-      const maxTravelV = Math.max(0, (vialV.clientHeight - bubbleV.clientHeight) * 0.36);
-      const offsetY = (clampedV / MAX_ANGLE_DEG) * maxTravelV;
-
-      bubbleV.style.transform = `translate(-50%, calc(-50% + ${offsetY.toFixed(2)}px))`;
-
-      const isLevelV = Math.abs(currentTiltV) < 0.8;
-      bubbleV.classList.toggle('is-level', isLevelV);
-      if (isLevelV && !wasLevelV && navigator.vibrate) navigator.vibrate(15);
-      wasLevelV = isLevelV;
-
-      // --- 2. ГОРИЗОНТАЛЬНАЯ КОЛБА (влево-вправо) ---
-      const targetH = rawAngleH - zeroOffsetH;
+      // --- 1. ВЕРХНЯЯ ГОРИЗОНТАЛЬНАЯ КОЛБА (влево-вправо) ---
+      const targetH = rawAngleH - zero[mode].h;
       if (Math.abs(targetH - currentTiltH) > 0.2) {
         currentTiltH += (targetH - currentTiltH) * 0.11;
       }
 
       const clampedH = Math.max(-MAX_ANGLE_DEG, Math.min(MAX_ANGLE_DEG, currentTiltH));
       const maxTravelH = Math.max(0, (vialH.clientWidth - bubbleH.clientWidth) * 0.36);
-      const offsetX = -(clampedH / MAX_ANGLE_DEG) * maxTravelH;
+      const offsetX = SIGN_H * (clampedH / MAX_ANGLE_DEG) * maxTravelH;
 
       bubbleH.style.transform = `translate(calc(-50% + ${offsetX.toFixed(2)}px), -50%)`;
 
@@ -155,6 +169,23 @@
       bubbleH.classList.toggle('is-level', isLevelH);
       if (isLevelH && !wasLevelH && navigator.vibrate) navigator.vibrate(15);
       wasLevelH = isLevelH;
+
+      // --- 2. ПРАВАЯ ВЕРТИКАЛЬНАЯ КОЛБА (вверх-вниз) ---
+      const targetV = rawAngleV - zero[mode].v;
+      if (Math.abs(targetV - currentTiltV) > 0.2) {
+        currentTiltV += (targetV - currentTiltV) * 0.11;
+      }
+
+      const clampedV = Math.max(-MAX_ANGLE_DEG, Math.min(MAX_ANGLE_DEG, currentTiltV));
+      const maxTravelV = Math.max(0, (vialV.clientHeight - bubbleV.clientHeight) * 0.36);
+      const offsetY = -SIGN_V * (clampedV / MAX_ANGLE_DEG) * maxTravelV;
+
+      bubbleV.style.transform = `translate(-50%, calc(-50% + ${offsetY.toFixed(2)}px))`;
+
+      const isLevelV = Math.abs(currentTiltV) < 0.8;
+      bubbleV.classList.toggle('is-level', isLevelV);
+      if (isLevelV && !wasLevelV && navigator.vibrate) navigator.vibrate(15);
+      wasLevelV = isLevelV;
 
       requestAnimationFrame(animate);
     }
