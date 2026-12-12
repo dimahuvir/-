@@ -1,0 +1,252 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #f6f6f7;
+  font-family: sans-serif;
+}
+
+.screen {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #ffffff 60%, #ececee 100%);
+}
+
+/* Шкалы по периметру */
+.ruler {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.ruler-top, .ruler-bottom {
+  left: 12%;
+  right: 12%;
+  height: 22px;
+  background-image: repeating-linear-gradient(
+    to right,
+    #888 0px,
+    #888 1px,
+    transparent 1px,
+    transparent 8px
+  );
+}
+
+.ruler-top { top: 14px; }
+.ruler-bottom { bottom: 14px; }
+
+.ruler-left, .ruler-right {
+  top: 15%;
+  bottom: 15%;
+  width: 18px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #888 0px,
+    #888 1px,
+    transparent 1px,
+    transparent 8px
+  );
+}
+
+.ruler-left { left: 6px; }
+.ruler-right { right: 6px; }
+
+/* Кнопка калибровки */
+.calibrate-btn {
+  position: absolute;
+  bottom: 44px;
+  z-index: 20;
+  padding: 8px 16px;
+  border: 1px solid #d4d4d8;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #52525b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.calibrate-btn:active {
+  transform: scale(0.95);
+  background: #e4e4e7;
+}
+
+/* Красный корпус уровня */
+.level-body {
+  position: relative;
+  width: 74vw;
+  max-width: 310px;
+  height: 68vh;
+  max-height: 540px;
+  border-radius: 14px;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.12) 1px, transparent 0),
+    linear-gradient(135deg, #e5242b 0%, #c8141b 55%, #a80e14 100%);
+  background-size: 4px 4px, 4px 4px, 100% 100%;
+  background-position: 0 0, 2px 2px, 0 0;
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.22),
+    inset 0 2px 3px rgba(255, 255, 255, 0.35),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.level-body::before {
+  content: "";
+  position: absolute;
+  top: 12%;
+  bottom: 12%;
+  left: 24%;
+  right: 34%;
+  border-left: 3px solid rgba(130, 10, 15, 0.45);
+  border-top: 3px solid rgba(130, 10, 15, 0.35);
+  border-bottom: 3px solid rgba(255, 110, 110, 0.25);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.left-notch {
+  position: absolute;
+  left: 0;
+  top: 34%;
+  width: 13%;
+  height: 32%;
+  background: #f8f8f9;
+  clip-path: polygon(0 0, 100% 16%, 100% 84%, 0 100%);
+  box-shadow: inset -3px 0 6px rgba(0, 0, 0, 0.12);
+}
+
+/* Белая вставка */
+.white-cradle {
+  position: relative;
+  width: 47%;
+  height: 62%;
+  background: linear-gradient(90deg, #e6e7e9 0%, #ffffff 35%, #f1f2f4 100%);
+  clip-path: polygon(16% 0, 100% 6%, 100% 94%, 16% 100%, 0 92%, 0 8%);
+  box-shadow:
+    -4px 0 10px rgba(0, 0, 0, 0.25),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 8%;
+}
+
+/* Колба */
+.vial {
+  position: relative;
+  width: 68%;
+  height: 76%;
+  border-radius: 6px;
+  background: #eef1ec;
+  border: 1px solid #b8bdb7;
+  box-shadow:
+    inset 0 0 8px rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(255, 255, 255, 0.8);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+.vial-liquid {
+  position: absolute;
+  top: 4%;
+  bottom: 4%;
+  left: 10%;
+  right: 10%;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    #9ec918 0%,
+    #c8f12c 30%,
+    #d8ff3b 50%,
+    #b7e01f 75%,
+    #8eb512 100%
+  );
+  box-shadow: inset 0 0 6px rgba(70, 95, 0, 0.35);
+}
+
+.markings {
+  position: relative;
+  z-index: 4;
+  width: 82%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.markings .line {
+  width: 100%;
+  height: 3px;
+  background: #141712;
+  border-radius: 1px;
+}
+
+.center-gap {
+  height: 34px;
+}
+
+/* Пузырек */
+.bubble {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: 72%;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  border-radius: 45%;
+  background: radial-gradient(
+    ellipse at 35% 35%,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(235, 255, 175, 0.75) 45%,
+    rgba(130, 165, 20, 0.55) 85%,
+    rgba(75, 100, 10, 0.85) 100%
+  );
+  border: 1.5px solid rgba(65, 85, 12, 0.65);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    0 2px 4px rgba(50, 70, 0, 0.35);
+  will-change: transform;
+}
+
+.bubble.is-level {
+  border-color: #ffffff;
+  box-shadow:
+    inset 0 2px 5px #ffffff,
+    0 0 12px rgba(255, 255, 255, 0.95);
+}
+
+.vial-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.1) 22%,
+    rgba(255, 255, 255, 0.55) 36%,
+    rgba(255, 255, 255, 0.0) 55%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+  }
