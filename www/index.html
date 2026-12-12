@@ -90,19 +90,15 @@
     let smoothZ = 0;
     let initialized = false;
 
-    // 'up'   — телефон стоит вертикально (приложен к стене)
-    // 'flat' — телефон лежит экраном вверх
-    let mode = 'up';
+    // true — телефон лежит на столе экраном вверх: колбы не реагируют
+    let isFlat = false;
 
-    // Сырые углы: H — наклон влево-вправо, V — наклон вперёд-назад (верх-низ экрана)
+    // Сырые углы: H — наклон влево-вправо, V — наклон на себя / от себя
     let rawAngleH = 0;
     let rawAngleV = 0;
 
-    // Нули калибровки отдельно для каждого положения телефона
-    const zero = {
-      up:   { h: 0, v: 0 },
-      flat: { h: 0, v: 0 }
-    };
+    // Нули калибровки
+    const zero = { h: 0, v: 0 };
 
     let currentTiltH = 0;
     let currentTiltV = 0;
@@ -133,24 +129,20 @@
       const ay = Math.abs(smoothY);
       const az = Math.abs(smoothZ);
 
-      // Определяем положение телефона (с запасом, чтобы не дёргалось)
-      if (mode === 'up' && az > ay * 1.25) mode = 'flat';
-      else if (mode === 'flat' && ay > az * 1.25) mode = 'up';
+      // Телефон лежит на столе — колбы не реагируют (гистерезис, чтобы не дёргалось)
+      if (!isFlat && az > ay * 1.25) isFlat = true;
+      else if (isFlat && ay > az * 1.25) isFlat = false;
 
-      if (mode === 'flat') {
-        // Лежит на столе: X — влево-вправо, Y — вверх-вниз по экрану
-        rawAngleH = Math.atan2(smoothX, az) * RAD2DEG;
-        rawAngleV = Math.atan2(smoothY, az) * RAD2DEG;
-      } else {
-        // Стоит вертикально: X — влево-вправо, Z — наклон вперёд-назад
-        rawAngleH = Math.atan2(smoothX, ay) * RAD2DEG;
-        rawAngleV = Math.atan2(smoothZ, ay) * RAD2DEG;
-      }
+      // Телефон стоит вертикально:
+      // X — наклон влево-вправо, Z — наклон на себя / от себя
+      rawAngleH = Math.atan2(smoothX, ay) * RAD2DEG;
+      rawAngleV = Math.atan2(smoothZ, ay) * RAD2DEG;
     });
 
     calibrateBtn.addEventListener('click', () => {
-      zero[mode].h = rawAngleH;
-      zero[mode].v = rawAngleV;
+      if (isFlat) return;
+      zero.h = rawAngleH;
+      zero.v = rawAngleV;
       currentTiltH = 0;
       currentTiltV = 0;
       if (navigator.vibrate) navigator.vibrate(30);
@@ -158,7 +150,7 @@
 
     function animate() {
       // --- 1. ВЕРХНЯЯ ГОРИЗОНТАЛЬНАЯ КОЛБА (влево-вправо) ---
-      const targetH = rawAngleH - zero[mode].h;
+      const targetH = isFlat ? 0 : rawAngleH - zero.h;
       if (Math.abs(targetH - currentTiltH) > 0.2) {
         currentTiltH += (targetH - currentTiltH) * 0.11;
       }
@@ -169,13 +161,13 @@
 
       bubbleH.style.transform = `translate(calc(-50% + ${offsetX.toFixed(2)}px), -50%)`;
 
-      const isLevelH = Math.abs(currentTiltH) < 0.8;
+      const isLevelH = !isFlat && Math.abs(currentTiltH) < 0.8;
       bubbleH.classList.toggle('is-level', isLevelH);
       if (isLevelH && !wasLevelH && navigator.vibrate) navigator.vibrate(15);
       wasLevelH = isLevelH;
 
       // --- 2. ПРАВАЯ ВЕРТИКАЛЬНАЯ КОЛБА (вверх-вниз) ---
-      const targetV = rawAngleV - zero[mode].v;
+      const targetV = isFlat ? 0 : rawAngleV - zero.v;
       if (Math.abs(targetV - currentTiltV) > 0.2) {
         currentTiltV += (targetV - currentTiltV) * 0.11;
       }
@@ -186,7 +178,7 @@
 
       bubbleV.style.transform = `translate(-50%, calc(-50% + ${offsetY.toFixed(2)}px))`;
 
-      const isLevelV = Math.abs(currentTiltV) < 0.8;
+      const isLevelV = !isFlat && Math.abs(currentTiltV) < 0.8;
       bubbleV.classList.toggle('is-level', isLevelV);
       if (isLevelV && !wasLevelV && navigator.vibrate) navigator.vibrate(15);
       wasLevelV = isLevelV;
